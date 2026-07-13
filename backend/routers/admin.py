@@ -21,6 +21,11 @@ class StudentOut(BaseModel):
     class Config:
         from_attributes = True
 
+class StudentUpdate(BaseModel):
+    name: str
+    level: str
+    department: str
+
 class LectureOut(BaseModel):
     id: str
     name: str
@@ -119,6 +124,30 @@ def list_students(db: Session = Depends(get_db)):
             embedding_count=emb_count
         ))
     return out
+
+@router.put("/students/{student_id}", response_model=StudentOut)
+def update_student(student_id: str, payload: StudentUpdate, db: Session = Depends(get_db)):
+    """
+    Updates an enrolled student's information (name, level, department).
+    """
+    student = db.query(Student).filter(Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    
+    student.name = payload.name
+    student.level = payload.level
+    student.department = payload.department
+    db.commit()
+    db.refresh(student)
+    
+    emb_count = db.query(StudentFaceEmbedding).filter(StudentFaceEmbedding.student_id == student.id).count()
+    return StudentOut(
+        id=student.id,
+        name=student.name,
+        level=student.level,
+        department=student.department,
+        embedding_count=emb_count
+    )
 
 @router.delete("/students/{student_id}")
 def delete_student(student_id: str, db: Session = Depends(get_db)):

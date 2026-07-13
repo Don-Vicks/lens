@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from 'react';
+import { useRole } from "../../context/RoleContext";
 
 type DetectedFace = {
   bbox: [number, number, number, number]; // x, y, width, height
@@ -25,6 +26,23 @@ export default function AttendancePage() {
   const [message, setMessage] = useState('');
   const [imageScale, setImageScale] = useState({ x: 1, y: 1 });
   const imageRef = useRef<HTMLImageElement>(null);
+  const updateScale = () => {
+    if (imageRef.current) {
+      const { naturalWidth, naturalHeight, clientWidth, clientHeight } = imageRef.current;
+      if (naturalWidth && naturalHeight) {
+        setImageScale({
+          x: clientWidth / naturalWidth,
+          y: clientHeight / naturalHeight,
+        });
+      }
+    }
+  };
+
+  // Recalculate scale if window resizes
+  useEffect(() => {
+    window.addEventListener('resize', updateScale);
+    return () => window.removeEventListener('resize', updateScale);
+  }, []);
 
   if (role !== "lecturer") {
     return (
@@ -117,24 +135,6 @@ export default function AttendancePage() {
       setMessage(error instanceof Error ? error.message : 'An error occurred while confirming attendance');
     }
   };
-
-  const updateScale = () => {
-    if (imageRef.current) {
-      const { naturalWidth, naturalHeight, clientWidth, clientHeight } = imageRef.current;
-      if (naturalWidth && naturalHeight) {
-        setImageScale({
-          x: clientWidth / naturalWidth,
-          y: clientHeight / naturalHeight,
-        });
-      }
-    }
-  };
-
-  // Recalculate scale if window resizes
-  useEffect(() => {
-    window.addEventListener('resize', updateScale);
-    return () => window.removeEventListener('resize', updateScale);
-  }, []);
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-slate-50 text-slate-900">
