@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from database import engine, Base
 import models
-from routers import enrollment, attendance
+from routers import enrollment, attendance, admin
 
 # Create all DB tables
 Base.metadata.create_all(bind=engine)
@@ -18,6 +18,7 @@ app.add_middleware(
 )
 app.include_router(enrollment.router, prefix="/api/v1")
 app.include_router(attendance.router, prefix="/api/v1")
+app.include_router(admin.router, prefix="/api/v1")
 
 @app.get("/")
 def read_root():

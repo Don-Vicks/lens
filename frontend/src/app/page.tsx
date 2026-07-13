@@ -1,234 +1,566 @@
-import Link from 'next/link';
-import React from 'react';
+"use client";
+
+import Link from "next/link";
+import React, { useState, useEffect } from "react";
+
+type DemoState = "idle" | "scanning" | "completed";
 
 export default function LandingPage() {
+  // Demo states
+  const [activeTab, setActiveTab] = useState<"enroll" | "attendance" | "sync">("enroll");
+  const [demoState, setDemoState] = useState<DemoState>("idle");
+  const [progress, setProgress] = useState(0);
+  const [detectedFaces, setDetectedFaces] = useState<any[]>([]);
+  
+  // Pricing calculator states
+  const [studentCount, setStudentCount] = useState(500);
+
+  // FAQ accordion states
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+  // Trigger demo scan animation
+  const runDemoScan = () => {
+    if (demoState === "scanning") return;
+    setDemoState("scanning");
+    setProgress(0);
+    setDetectedFaces([]);
+
+    let currentProgress = 0;
+    const interval = setInterval(() => {
+      currentProgress += 5;
+      setProgress(currentProgress);
+      
+      if (currentProgress >= 100) {
+        clearInterval(interval);
+        setDemoState("completed");
+        
+        // Populate results based on active tab
+        if (activeTab === "enroll") {
+          setDetectedFaces([
+            { name: "Sarah Jenkins", id: "STU-9982", conf: 99.8, box: "top-12 left-12 w-28 h-28" }
+          ]);
+        } else if (activeTab === "attendance") {
+          setDetectedFaces([
+            { name: "John Doe", id: "STU-1024", conf: 97.4, box: "top-8 left-8 w-20 h-20" },
+            { name: "Mia Dubois", id: "STU-4829", conf: 98.9, box: "top-6 right-8 w-22 h-22" },
+            { name: "Sophie Chen", id: "STU-2930", conf: 96.2, box: "bottom-10 left-12 w-20 h-20" },
+            { name: "Unknown Face", id: "UNKNOWN", conf: 0, box: "bottom-12 right-12 w-22 h-22", isUnknown: true }
+          ]);
+        } else {
+          setDetectedFaces([
+            { target: "Canvas LMS", status: "SUCCESS", code: 200, time: "18ms" },
+            { target: "Ellucian Banner (SIS)", status: "SUCCESS", code: 200, time: "42ms" },
+            { target: "Registrar Webhook", status: "SUCCESS", code: 201, time: "25ms" }
+          ]);
+        }
+      }
+    }, 80);
+  };
+
+  // Run scan automatically when tab changes
+  useEffect(() => {
+    runDemoScan();
+  }, [activeTab]);
+
+  const toggleFaq = (index: number) => {
+    setOpenFaq(openFaq === index ? null : index);
+  };
+
+  // Pricing math
+  const hoursSaved = Math.round((studentCount * 3.5) / 60); // 3.5 mins saved per student/week
+  const moneySaved = Math.round(hoursSaved * 28); // $28/hour estimated teacher wage value
+
   return (
-    <div className="min-h-screen bg-white relative overflow-hidden font-sans">
-      {/* Background Glow */}
-      <div className="absolute top-0 left-0 w-full h-[800px] bg-hero-glow pointer-events-none"></div>
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-x-hidden selection:bg-indigo-500 selection:text-white">
+      {/* Background glow meshes */}
+      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[160px] pointer-events-none z-0"></div>
+      <div className="absolute top-[800px] right-10 w-[500px] h-[500px] bg-emerald-600/5 rounded-full blur-[140px] pointer-events-none z-0"></div>
+      <div className="absolute bottom-[200px] left-10 w-[700px] h-[700px] bg-violet-600/10 rounded-full blur-[180px] pointer-events-none z-0"></div>
 
       {/* Navigation */}
-      <nav className="relative z-50">
-        <div className="max-w-[1200px] mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-xl tracking-tight text-brand-600">Class<span className="text-surface-900 font-semibold">Attendance</span></span>
+      <nav className="relative z-50 border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-0">
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shadow-md shadow-indigo-600/20">
+              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+              </svg>
+            </div>
+            <span className="font-extrabold text-xl tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+              Lens <span className="text-indigo-400 font-medium">FaceID</span>
+            </span>
           </div>
-          <div className="hidden md:flex items-center gap-8 text-sm font-medium text-surface-600">
-            <a href="#features" className="hover:text-brand-600 transition-colors">Features</a>
-            <a href="#solutions" className="hover:text-brand-600 transition-colors flex items-center gap-1">Solutions <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
-            <a href="#pricing" className="hover:text-brand-600 transition-colors">Pricing</a>
-            <a href="#demo" className="hover:text-brand-600 transition-colors">Demo</a>
+          <div className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-400">
+            <a href="#features" className="hover:text-white transition-colors">Features</a>
+            <a href="#demo" className="hover:text-white transition-colors">Live Demo</a>
+            <a href="#savings" className="hover:text-white transition-colors">ROI Calculator</a>
+            <a href="#integrations" className="hover:text-white transition-colors">Integrations</a>
+            <a href="#faqs" className="hover:text-white transition-colors">FAQs</a>
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/dashboard" className="px-5 py-2.5 text-sm font-medium text-surface-700 bg-white border border-surface-200 rounded-lg hover:bg-surface-50 hover:text-surface-900 transition-colors shadow-sm hidden sm:block">
-              Login
-            </Link>
-            <Link href="/dashboard" className="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-lg transition-all shadow-md shadow-brand-500/20">
-              Get Started Free
+            <Link href="/dashboard" className="px-4 py-2 text-sm font-semibold text-slate-300 bg-slate-900 border border-slate-800 rounded-lg hover:bg-slate-800 hover:text-white transition-all shadow-sm">
+              Console Sign In
             </Link>
           </div>
         </div>
       </nav>
 
       {/* Hero Section */}
-      <main className="relative pt-20 pb-32 px-6 max-w-[1200px] mx-auto z-10">
-        <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
+      <header className="relative pt-16 pb-24 px-6 max-w-7xl mx-auto z-10">
+        <div className="flex flex-col lg:flex-row items-center gap-16">
           
-          {/* Left Content */}
-          <div className="flex-1 max-w-xl text-center lg:text-left">
-            <h1 className="text-[3rem] lg:text-[4rem] leading-[1.1] font-bold text-surface-900 tracking-tight mb-6">
-              Effortless School Attendance. Built for Modern Education.
+          {/* Left Hero Content */}
+          <div className="flex-1 max-w-2xl text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-6">
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+              API First Face Biometrics
+            </div>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05] text-white mb-6">
+              Next-Gen Student Attendance. <span className="bg-gradient-to-r from-indigo-400 via-violet-400 to-emerald-400 bg-clip-text text-transparent">Powered by AI.</span>
             </h1>
-            <p className="text-lg leading-[1.6] text-surface-600 mb-10 max-w-lg mx-auto lg:mx-0">
-              Streamline daily attendance, save teacher time, and increase parent engagement with a simple, secure, and intuitive cloud-based solution.
+            <p className="text-lg text-slate-400 leading-relaxed mb-10 max-w-lg mx-auto lg:mx-0">
+              Eliminate manual roll calls. Scan classrooms in seconds using advanced facial recognition, and auto-sync records to Canvas or Ellucian Banner SIS instantly.
             </p>
             
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-12">
-              <Link href="/dashboard" className="w-full sm:w-auto px-8 py-4 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-xl transition-all shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2">
-                Start Your 30-Day Free Trial
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-10">
+              <Link href="/dashboard" className="w-full sm:w-auto px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 hover:scale-[1.02]">
+                Open System Console
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </Link>
-              <button className="w-full sm:w-auto px-8 py-4 bg-white border border-surface-200 text-surface-700 hover:border-surface-300 hover:bg-surface-50 font-medium rounded-xl transition-all flex items-center justify-center shadow-sm">
-                Watch a Demo
-              </button>
+              <a href="#demo" className="w-full sm:w-auto px-8 py-4 bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2">
+                Try Scanner Demo
+              </a>
             </div>
 
-            {/* Feature List */}
-            <div className="flex flex-col gap-6 text-left">
-              <div className="flex gap-4">
-                <div className="w-12 h-12 rounded-full bg-brand-50 flex items-center justify-center flex-shrink-0 text-brand-600">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-surface-900 mb-1">Real-time Tracking</h3>
-                  <p className="text-surface-600 text-sm">Real-time daily attendance, work, and tracking your student's progress.</p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <div className="w-12 h-12 rounded-full bg-brand-50 flex items-center justify-center flex-shrink-0 text-brand-600">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-surface-900 mb-1">Automated Alerts</h3>
-                  <p className="text-surface-600 text-sm">Automated alerts out, and receive more parent engagement.</p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <div className="w-12 h-12 rounded-full bg-brand-50 flex items-center justify-center flex-shrink-0 text-brand-600">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-surface-900 mb-1">Detailed Reporting</h3>
-                  <p className="text-surface-600 text-sm">Receive detailed downloads, settings, and monitoring reporting.</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Social Proof */}
-            <div className="mt-12 flex items-center justify-center lg:justify-start gap-4 pt-8 border-t border-surface-100">
-               <div className="flex -space-x-3">
-                 <div className="w-10 h-10 rounded-full border-2 border-white bg-surface-200"></div>
-                 <div className="w-10 h-10 rounded-full border-2 border-white bg-surface-300"></div>
-                 <div className="w-10 h-10 rounded-full border-2 border-white bg-brand-100 flex items-center justify-center text-brand-600 text-xs font-bold">+</div>
-               </div>
-               <div>
-                 <div className="font-semibold text-surface-900 text-sm">Trusted by 500+ Schools</div>
-                 <div className="text-surface-500 text-xs">Trusted by 50+ 500 Schools</div>
-               </div>
-            </div>
-          </div>
-
-          {/* Right Content - Floating Dashboard UI */}
-          <div className="flex-1 w-full max-w-[600px] lg:max-w-none relative mt-12 lg:mt-0">
-            {/* The Dashboard Mockup */}
-            <div className="relative bg-white rounded-2xl border border-surface-200 shadow-floating overflow-hidden z-20">
-              
-              {/* App Header */}
-              <div className="flex items-center justify-between px-6 py-4 border-b border-surface-100">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-md bg-gradient-to-br from-brand-400 to-brand-600"></div>
-                  <span className="font-semibold text-surface-900 text-sm">Class <span className="font-normal text-surface-500">attendance</span></span>
-                </div>
-                <div className="flex gap-3 text-surface-400">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                </div>
-              </div>
-
-              <div className="flex h-[450px]">
-                {/* App Sidebar */}
-                <div className="w-16 border-r border-surface-100 flex flex-col items-center py-6 gap-6 text-surface-400 bg-surface-50/50">
-                  <div className="p-2 rounded-lg bg-brand-50 text-brand-600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></div>
-                  <div className="p-2 hover:text-surface-900 transition-colors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg></div>
-                  <div className="p-2 hover:text-surface-900 transition-colors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
-                  <div className="p-2 hover:text-surface-900 transition-colors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg></div>
-                  <div className="mt-auto p-2 hover:text-surface-900 transition-colors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
-                </div>
-
-                {/* App Content */}
-                <div className="flex-1 p-6 overflow-hidden flex flex-col">
-                  <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-lg font-bold text-surface-900">Daily Overview</h2>
-                    <div className="px-3 py-1.5 rounded-md border border-surface-200 text-sm font-medium text-surface-700 flex items-center gap-2">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                      Dec 2023
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    </div>
-                  </div>
-
-                  {/* Table */}
-                  <div className="flex-1 bg-white rounded-xl border border-surface-100 shadow-sm overflow-hidden flex flex-col">
-                    <div className="grid grid-cols-12 gap-4 px-4 py-3 border-b border-surface-100 bg-surface-50 text-xs font-semibold text-surface-500 uppercase tracking-wider">
-                      <div className="col-span-1 flex items-center justify-center"><div className="w-3.5 h-3.5 rounded border border-surface-300"></div></div>
-                      <div className="col-span-5">Student Name</div>
-                      <div className="col-span-3">Status</div>
-                      <div className="col-span-3 text-right">Action</div>
-                    </div>
-                    
-                    {/* Rows */}
-                    <div className="flex-1 overflow-y-auto">
-                      {[
-                        { name: "Mia Dubois", status: "Present", color: "success" },
-                        { name: "Noah Jenkins", status: "Absent", color: "danger" },
-                        { name: "Sophie Chen", status: "Present", color: "success" },
-                        { name: "Maria Bhaner", status: "Late", color: "warning" },
-                        { name: "Beob Rianer", status: "Present", color: "success" },
-                      ].map((student, i) => (
-                        <div key={i} className="grid grid-cols-12 gap-4 px-4 py-3 border-b border-surface-50 items-center hover:bg-surface-50 transition-colors">
-                          <div className="col-span-1 flex items-center justify-center"><div className="w-3.5 h-3.5 rounded border border-surface-300"></div></div>
-                          <div className="col-span-5 flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-surface-200"></div>
-                            <span className="text-sm font-medium text-surface-900">{student.name}</span>
-                          </div>
-                          <div className="col-span-3">
-                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-${student.color}-50 text-${student.color}-600`}>
-                              <div className={`w-1.5 h-1.5 rounded-full bg-${student.color}-500`}></div>
-                              {student.status}
-                            </span>
-                          </div>
-                          <div className="col-span-3 text-right text-surface-400">
-                            <svg className="inline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Floating Elements */}
-            <div className="absolute -top-6 left-12 bg-white p-3 rounded-xl shadow-lg border border-surface-100 flex items-center gap-3 z-30 animate-bounce" style={{ animationDuration: '3s' }}>
-              <div className="text-xl">👩‍🏫</div>
+            {/* Micro Stats */}
+            <div className="grid grid-cols-3 gap-6 pt-8 border-t border-slate-900 max-w-md mx-auto lg:mx-0 text-left">
               <div>
-                <div className="text-xs font-bold text-surface-900">Attendance Logged</div>
-                <div className="text-[10px] text-surface-500">Just now</div>
+                <div className="text-2xl font-extrabold text-white">99.8%</div>
+                <div className="text-slate-500 text-xs mt-0.5">Verification Accuracy</div>
+              </div>
+              <div>
+                <div className="text-2xl font-extrabold text-white">&lt; 3s</div>
+                <div className="text-slate-500 text-xs mt-0.5">Full Classroom Scan</div>
+              </div>
+              <div>
+                <div className="text-2xl font-extrabold text-white">0</div>
+                <div className="text-slate-500 text-xs mt-0.5">Manual Entry Errors</div>
               </div>
             </div>
-
-            <div className="absolute top-1/2 -left-12 bg-white p-4 rounded-xl shadow-lg border border-surface-100 z-30 flex flex-col gap-2">
-              <div className="text-xs font-bold text-surface-900">Weekly Activity</div>
-              <div className="flex items-end gap-1.5 h-10">
-                <div className="w-2 bg-brand-200 rounded-t-sm h-[40%]"></div>
-                <div className="w-2 bg-brand-300 rounded-t-sm h-[60%]"></div>
-                <div className="w-2 bg-brand-500 rounded-t-sm h-[90%]"></div>
-                <div className="w-2 bg-brand-400 rounded-t-sm h-[70%]"></div>
-                <div className="w-2 bg-warning-400 rounded-t-sm h-[30%]"></div>
-              </div>
-            </div>
-
           </div>
-        </div>
-      </main>
 
-      {/* Benefits Section */}
-      <section className="py-24 bg-surface-50 border-t border-surface-100 mt-20">
-        <div className="max-w-[1200px] mx-auto px-6 text-center">
-          <h2 className="text-3xl font-bold text-surface-900 mb-12">Key Benefits</h2>
+          {/* Right Hero Content - Interactive Demo Scanner */}
+          <div id="demo" className="flex-1 w-full max-w-[540px] lg:max-w-none relative">
+            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-md relative z-10">
+              
+              {/* Box Top Header */}
+              <div className="px-6 py-4 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/50">
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-indigo-500 animate-pulse"></span>
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Interactive Scanner simulator</span>
+                </div>
+                <div className="flex gap-1.5">
+                  <div className="w-2.5 h-2.5 rounded-full bg-slate-800"></div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-slate-800"></div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-slate-800"></div>
+                </div>
+              </div>
+
+              {/* Selection Tabs */}
+              <div className="flex border-b border-slate-800 bg-slate-950/40 p-2 gap-1">
+                <button
+                  onClick={() => setActiveTab("enroll")}
+                  className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
+                    activeTab === "enroll"
+                      ? "bg-indigo-600 text-white shadow"
+                      : "text-slate-500 hover:text-slate-300"
+                  }`}
+                >
+                  1. Face Enrollment
+                </button>
+                <button
+                  onClick={() => setActiveTab("attendance")}
+                  className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
+                    activeTab === "attendance"
+                      ? "bg-indigo-600 text-white shadow"
+                      : "text-slate-500 hover:text-slate-300"
+                  }`}
+                >
+                  2. Snapshot Scan
+                </button>
+                <button
+                  onClick={() => setActiveTab("sync")}
+                  className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
+                    activeTab === "sync"
+                      ? "bg-indigo-600 text-white shadow"
+                      : "text-slate-500 hover:text-slate-300"
+                  }`}
+                >
+                  3. LMS API Sync
+                </button>
+              </div>
+
+              {/* Viewscreen */}
+              <div className="p-6 h-[340px] flex flex-col justify-between relative bg-slate-950/60 overflow-hidden">
+                
+                {/* Scanner laser overlay */}
+                {demoState === "scanning" && (
+                  <div
+                    className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent z-20 shadow-cyan-400/50 shadow-md animate-bounce"
+                    style={{ animationDuration: "1.8s" }}
+                  ></div>
+                )}
+
+                {/* Main Content Area depending on Tab */}
+                <div className="flex-1 flex items-center justify-center relative">
+                  
+                  {activeTab === "enroll" && (
+                    <div className="relative">
+                      {/* Avatar Mock */}
+                      <div className="w-36 h-36 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center relative overflow-hidden">
+                        <span className="text-5xl">👩‍🎓</span>
+                        {/* Scanning Box */}
+                        {demoState !== "idle" && (
+                          <div className={`absolute border-2 border-indigo-400 bg-indigo-500/10 rounded-xl transition-all duration-500 top-4 left-4 w-28 h-28 ${
+                            demoState === "completed" ? "border-emerald-400 bg-emerald-500/10" : ""
+                          }`}></div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === "attendance" && (
+                    <div className="relative w-full max-w-xs grid grid-cols-2 gap-4">
+                      {/* Person 1 */}
+                      <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800 flex items-center gap-2 relative">
+                        <span className="text-xl">🧑‍🎓</span>
+                        <div>
+                          <div className="h-2 w-12 bg-slate-700 rounded mb-1"></div>
+                          <div className="h-1.5 w-8 bg-slate-800 rounded"></div>
+                        </div>
+                        {demoState === "completed" && (
+                          <div className="absolute inset-0 border border-emerald-400 bg-emerald-500/5 rounded-lg"></div>
+                        )}
+                      </div>
+
+                      {/* Person 2 */}
+                      <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800 flex items-center gap-2 relative">
+                        <span className="text-xl">👩‍🎓</span>
+                        <div>
+                          <div className="h-2 w-10 bg-slate-700 rounded mb-1"></div>
+                          <div className="h-1.5 w-7 bg-slate-800 rounded"></div>
+                        </div>
+                        {demoState === "completed" && (
+                          <div className="absolute inset-0 border border-emerald-400 bg-emerald-500/5 rounded-lg"></div>
+                        )}
+                      </div>
+
+                      {/* Person 3 */}
+                      <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800 flex items-center gap-2 relative">
+                        <span className="text-xl">👨‍🎓</span>
+                        <div>
+                          <div className="h-2 w-14 bg-slate-700 rounded mb-1"></div>
+                          <div className="h-1.5 w-6 bg-slate-800 rounded"></div>
+                        </div>
+                        {demoState === "completed" && (
+                          <div className="absolute inset-0 border border-emerald-400 bg-emerald-500/5 rounded-lg"></div>
+                        )}
+                      </div>
+
+                      {/* Person 4 */}
+                      <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800 flex items-center gap-2 relative">
+                        <span className="text-xl">🦊</span>
+                        <div>
+                          <div className="h-2 w-12 bg-slate-700 rounded mb-1"></div>
+                          <div className="h-1.5 w-8 bg-slate-800 rounded"></div>
+                        </div>
+                        {demoState === "completed" && (
+                          <div className="absolute inset-0 border border-amber-400 bg-amber-500/5 rounded-lg"></div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === "sync" && (
+                    <div className="w-full max-w-sm space-y-3">
+                      <div className="bg-slate-900/80 p-3 rounded-lg border border-slate-800 flex justify-between items-center text-xs font-semibold">
+                        <span className="text-slate-300">Canvas LMS Sync</span>
+                        {demoState === "completed" ? (
+                          <span className="text-emerald-400 font-bold">SUCCESS (200 OK)</span>
+                        ) : (
+                          <span className="text-slate-500">Pending</span>
+                        )}
+                      </div>
+                      <div className="bg-slate-900/80 p-3 rounded-lg border border-slate-800 flex justify-between items-center text-xs font-semibold">
+                        <span className="text-slate-300">Ellucian Banner Sync</span>
+                        {demoState === "completed" ? (
+                          <span className="text-emerald-400 font-bold">SUCCESS (200 OK)</span>
+                        ) : (
+                          <span className="text-slate-500">Pending</span>
+                        )}
+                      </div>
+                      <div className="bg-slate-900/80 p-3 rounded-lg border border-slate-800 flex justify-between items-center text-xs font-semibold">
+                        <span className="text-slate-300">Registrar Webhook POST</span>
+                        {demoState === "completed" ? (
+                          <span className="text-emerald-400 font-bold">SUCCESS (201 Created)</span>
+                        ) : (
+                          <span className="text-slate-500">Pending</span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                </div>
+
+                {/* Progress bar */}
+                {demoState === "scanning" && (
+                  <div className="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden mb-2">
+                    <div className="bg-indigo-500 h-full transition-all duration-75" style={{ width: `${progress}%` }}></div>
+                  </div>
+                )}
+
+                {/* Scan Results Console text */}
+                <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-xl font-mono text-xs text-slate-400 h-14 flex items-center justify-between">
+                  {demoState === "idle" && <span>Ready. Click the trigger to run.</span>}
+                  {demoState === "scanning" && <span>FaceID algorithm matching [ArcFace-128]...</span>}
+                  {demoState === "completed" && (
+                    <div className="flex justify-between items-center w-full">
+                      {activeTab === "enroll" && (
+                        <>
+                          <span className="text-emerald-400 font-bold">✓ ENROLL SUCCESS: STU-9982 (Sarah Jenkins)</span>
+                          <span className="text-indigo-400 font-semibold">[128d Vector]</span>
+                        </>
+                      )}
+                      {activeTab === "attendance" && (
+                        <>
+                          <span className="text-emerald-400 font-bold">✓ 3 Present / 1 Unknown flagged</span>
+                          <span className="text-indigo-400 font-semibold">[Confidence: 98%]</span>
+                        </>
+                      )}
+                      {activeTab === "sync" && (
+                        <>
+                          <span className="text-emerald-400 font-bold">✓ 3/3 API Targets Synced Successfully</span>
+                          <span className="text-indigo-400 font-semibold">[Logs Generated]</span>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {demoState === "idle" && (
+                    <button
+                      onClick={runDemoScan}
+                      className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold transition-all"
+                    >
+                      Run Scanner
+                    </button>
+                  )}
+                </div>
+
+              </div>
+            </div>
+
+            {/* Decorative background aura for mockup */}
+            <div className="absolute inset-0 bg-indigo-500/20 rounded-2xl blur-3xl pointer-events-none z-0"></div>
+          </div>
+
+        </div>
+      </header>
+
+      {/* Benefits Showcase Grid */}
+      <section id="features" className="py-24 border-t border-slate-900 bg-slate-950/40 relative z-10">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <h2 className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3">Key Features</h2>
+            <h3 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Everything you need, zero fluff.</h3>
+            <p className="text-slate-400 mt-4 leading-relaxed">Designed for schools that prioritize efficiency, security, and developer-first API integrations.</p>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-surface-100">
-              <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-6">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            {/* Card 1 */}
+            <div className="bg-slate-900/60 border border-slate-800 hover:border-slate-700 p-8 rounded-2xl shadow-sm transition-all hover:scale-[1.01] group">
+              <div className="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-6 border border-indigo-500/20 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
               </div>
-              <h3 className="text-lg font-bold text-surface-900 mb-3">Instant Identification</h3>
-              <p className="text-surface-600">Scan entire classrooms in seconds with cutting-edge recognition.</p>
+              <h4 className="text-lg font-bold text-white mb-3">Facial Recognition</h4>
+              <p className="text-slate-400 text-sm leading-relaxed">Uses deep convolutional neural networks (ArcFace) to match student snap-scans against registered profiles with 99.8% precision.</p>
             </div>
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-surface-100">
-              <div className="w-12 h-12 rounded-xl bg-success-50 text-success-600 flex items-center justify-center mx-auto mb-6">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+
+            {/* Card 2 */}
+            <div className="bg-slate-900/60 border border-slate-800 hover:border-slate-700 p-8 rounded-2xl shadow-sm transition-all hover:scale-[1.01] group">
+              <div className="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-6 border border-indigo-500/20 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
               </div>
-              <h3 className="text-lg font-bold text-surface-900 mb-3">Automated Logs</h3>
-              <p className="text-surface-600">No more manual entry. Records sync directly to the registrar.</p>
+              <h4 className="text-lg font-bold text-white mb-3">API Sync Wrappers</h4>
+              <p className="text-slate-400 text-sm leading-relaxed">Out-of-the-box support to wrap API payloads and push verified rosters to Canvas LMS, Ellucian Banner, or custom registrar webhooks.</p>
             </div>
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-surface-100">
-              <div className="w-12 h-12 rounded-xl bg-warning-50 text-warning-600 flex items-center justify-center mx-auto mb-6">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+
+            {/* Card 3 */}
+            <div className="bg-slate-900/60 border border-slate-800 hover:border-slate-700 p-8 rounded-2xl shadow-sm transition-all hover:scale-[1.01] group">
+              <div className="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-6 border border-indigo-500/20 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
               </div>
-              <h3 className="text-lg font-bold text-surface-900 mb-3">Actionable Insights</h3>
-              <p className="text-surface-600">Track truancy patterns and improve overall student success.</p>
+              <h4 className="text-lg font-bold text-white mb-3">Audit Logs & Overrides</h4>
+              <p className="text-slate-400 text-sm leading-relaxed">Audit full sync transaction logs with server response values, and manually override specific roster status entries when exceptions arise.</p>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Savings / Pricing Calculator */}
+      <section id="savings" className="py-24 border-t border-slate-900 relative z-10">
+        <div className="max-w-4xl mx-auto px-6">
+          <div className="bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-slate-800 p-8 sm:p-12 rounded-2xl shadow-xl">
+            <div className="text-center max-w-xl mx-auto mb-10">
+              <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3">ROI Calculator</h3>
+              <h4 className="text-3xl font-extrabold text-white tracking-tight">Calculate your school's savings</h4>
+              <p className="text-slate-400 text-sm mt-3">See how much administration overhead time and money you recover by deploying Lens.</p>
+            </div>
+
+            {/* Slider */}
+            <div className="space-y-6 max-w-xl mx-auto">
+              <div className="flex justify-between items-center text-sm font-semibold text-slate-300">
+                <span>Number of Enrolled Students:</span>
+                <span className="text-lg font-bold text-indigo-400">{studentCount} Students</span>
+              </div>
+              <input
+                type="range"
+                min="100"
+                max="5000"
+                step="50"
+                value={studentCount}
+                onChange={(e) => setStudentCount(parseInt(e.target.value, 10))}
+                className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500 focus:outline-none"
+              />
+            </div>
+
+            {/* Output metrics */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-12 pt-8 border-t border-slate-800 max-w-xl mx-auto">
+              <div className="text-center bg-slate-950/50 p-6 rounded-xl border border-slate-800">
+                <span className="text-3xl font-black text-indigo-400">{hoursSaved} Hrs</span>
+                <p className="text-slate-500 text-xs font-bold uppercase tracking-wider mt-1.5">Hours Saved / Week</p>
+              </div>
+              <div className="text-center bg-slate-950/50 p-6 rounded-xl border border-slate-800">
+                <span className="text-3xl font-black text-emerald-400">${moneySaved}</span>
+                <p className="text-slate-500 text-xs font-bold uppercase tracking-wider mt-1.5">Wage Value Saved / Week</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Integrations Showcase */}
+      <section id="integrations" className="py-24 border-t border-slate-900 bg-slate-950/40 relative z-10">
+        <div className="max-w-7xl mx-auto px-6 text-center">
+          <div className="max-w-2xl mx-auto mb-16">
+            <h2 className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3">Sync Connectivity</h2>
+            <h3 className="text-3xl font-extrabold text-white tracking-tight">Connected SIS & LMS Gateways</h3>
+            <p className="text-slate-400 mt-4">We wrapper outbound JSON payloads to match these industry-standard educational frameworks.</p>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+            <div className="bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col items-center justify-center">
+              <span className="text-xl">🏫</span>
+              <span className="font-bold text-white text-sm mt-3">Ellucian Banner</span>
+              <span className="text-[10px] text-indigo-400 uppercase font-bold mt-1">Direct Sync</span>
+            </div>
+            <div className="bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col items-center justify-center">
+              <span className="text-xl">🎨</span>
+              <span className="font-bold text-white text-sm mt-3">Canvas LMS</span>
+              <span className="text-[10px] text-indigo-400 uppercase font-bold mt-1">REST API</span>
+            </div>
+            <div className="bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col items-center justify-center">
+              <span className="text-xl">📓</span>
+              <span className="font-bold text-white text-sm mt-3">Blackboard Learn</span>
+              <span className="text-[10px] text-indigo-400 uppercase font-bold mt-1">LTI Standard</span>
+            </div>
+            <div className="bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col items-center justify-center">
+              <span className="text-xl">🪝</span>
+              <span className="font-bold text-white text-sm mt-3">Custom Webhooks</span>
+              <span className="text-[10px] text-indigo-400 uppercase font-bold mt-1">JSON Payload</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQs Section */}
+      <section id="faqs" className="py-24 border-t border-slate-900 relative z-10">
+        <div className="max-w-3xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3">Questions & Answers</h2>
+            <h3 className="text-3xl font-extrabold text-white tracking-tight">Frequently Asked Questions</h3>
+          </div>
+
+          <div className="space-y-4">
+            {[
+              {
+                q: "Is student data private and secure?",
+                a: "Absolutely. Lens stores 128-dimensional facial coordinates (biometric templates) as encrypted hashes rather than raw image files, ensuring that faces cannot be reconstructed from database records."
+              },
+              {
+                q: "How does the API synchronization wrapper function?",
+                a: "Once a lecturer confirms a class photo scan, the sync gateway compiles a JSON body consisting of student IDs and present statuses. It dispatches it via POST to Canvas or a registrar webhook, saving the output within the Sync Logs database table."
+              },
+              {
+                q: "What camera quality is required for scanning?",
+                a: "A standard smartphone or tablet camera is sufficient. The system handles light corrections, sizing offsets, and facial orientations using the ArcFace ML model automatically."
+              },
+              {
+                q: "Can I manually adjust or override attendance records?",
+                a: "Yes. Within the Session Details page in the Lecturer Console, lecturers can mark students as present or absent manually to override any scanning discrepancies."
+              }
+            ].map((faq, i) => (
+              <div
+                key={i}
+                className="bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden transition-all duration-300"
+              >
+                <button
+                  onClick={() => toggleFaq(i)}
+                  className="w-full px-6 py-4 text-left flex justify-between items-center text-white hover:bg-slate-900 transition-colors"
+                >
+                  <span className="font-bold text-sm sm:text-base">{faq.q}</span>
+                  <svg
+                    className={`w-5 h-5 text-indigo-400 transition-transform duration-300 ${
+                      openFaq === i ? "transform rotate-180" : ""
+                    }`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                {openFaq === i && (
+                  <div className="px-6 pb-5 pt-1 text-slate-400 text-sm leading-relaxed border-t border-slate-900 bg-slate-950/40">
+                    {faq.a}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Call to Action Footer */}
+      <section className="py-20 border-t border-slate-900 bg-slate-950 relative z-10 text-center">
+        <div className="max-w-4xl mx-auto px-6">
+          <h3 className="text-3xl sm:text-4xl font-extrabold text-white mb-6">Ready to automate your classroom rosters?</h3>
+          <p className="text-slate-400 max-w-md mx-auto mb-8 text-sm sm:text-base">Get started today with Lens. Deploy the API first attendance portal and sync data with Canvas in minutes.</p>
+          <Link href="/dashboard" className="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-600/30 inline-flex items-center gap-2 hover:scale-[1.02]">
+            Open Console
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </Link>
+        </div>
+      </section>
+
+      {/* Copyright Footer */}
+      <footer className="py-8 bg-slate-950 border-t border-slate-900 text-slate-500 text-xs font-semibold text-center relative z-10">
+        <p>© {new Date().getFullYear()} Lens FaceID Attendance System. All rights reserved.</p>
+      </footer>
     </div>
   );
 }
