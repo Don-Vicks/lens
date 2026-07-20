@@ -61,6 +61,25 @@ Frontend runs at **`http://localhost:3000`**
    - **Python Version:** `3.11.8`
 6. Click **Create Web Service**
 
+### Database (Required for persistence)
+
+1. In Render dashboard, click **New** → **PostgreSQL**
+2. Configure:
+   - **Name:** `lens-attendance-db`
+   - **Database:** `lens_attendance`
+   - **Plan:** Free
+3. Click **Create Database**
+4. Copy the **Internal Database URL**
+5. Go to your Web Service → **Environment** → Add:
+   - **Key:** `DATABASE_URL`
+   - **Value:** (paste the Internal Database URL)
+
+Or use `render.yaml` (auto-provisions everything):
+```bash
+# From project root
+render deploy
+```
+
 ### Frontend (Optional - for production)
 
 1. In Render, click **New** → **Static Site**
