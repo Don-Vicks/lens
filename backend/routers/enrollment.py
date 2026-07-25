@@ -27,8 +27,9 @@ async def enroll_student(
         content = await file.read()
         images.append(content)
         
+    import asyncio
     try:
-        embeddings = ml_service.extract_embeddings(images)
+        embeddings = await asyncio.to_thread(ml_service.extract_embeddings, images)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error extracting embeddings: {str(e)}")
         

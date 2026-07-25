@@ -14,7 +14,7 @@ class AttendanceConfirmation(BaseModel):
 
 @router.post("/process-class-photo")
 async def process_class_photo(
-    file: UploadFile = File(...),
+    files: List[UploadFile] = File(...),
     lecture_id: Optional[int] = Form(None),
     db: Session = Depends(get_db)
 ):
@@ -28,14 +28,24 @@ async def process_class_photo(
             known_embeddings[record.student_id] = {"name": record.student.name, "embeddings": []}
         known_embeddings[record.student_id]["embeddings"].append(json.loads(record.embedding))
         
-    content = await file.read()
+    # Read all uploaded files
+    image_bytes_list = []
+    for file in files:
+        content = await file.read()
+        image_bytes_list.append(content)
     
+    import asyncio
     try:
-        result = ml_service.process_group_photo(content, known_embeddings)
+        if len(image_bytes_list) == 1:
+            result = await asyncio.to_thread(ml_service.process_group_photo, image_bytes_list[0], known_embeddings)
+            result["total_images"] = 1
+            result["total_faces_detected"] = len(result["detected"])
+        else:
+            result = await asyncio.to_thread(ml_service.process_multiple_photos, image_bytes_list, known_embeddings)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error processing photo: {str(e)}")
         
-    return {"message": "Photo processed successfully", "result": result, "lecture_id": lecture_id}
+    return {"message": "Photo(s) processed successfully", "result": result, "lecture_id": lecture_id}
 
 @router.post("/confirm-attendance")
 def confirm_attendance(

@@ -13,13 +13,18 @@ lsof -ti:3000 -ti:8000 | xargs kill -9 2>/dev/null || true
 # Start Backend
 echo "📦 Starting Backend (port 8000)..."
 cd backend
-source ../venv/bin/activate
-python3 -m uvicorn main:app --host 127.0.0.1 --port 8000 &
+if [ -d "venv" ]; then
+  ./venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000 &
+elif [ -d "../venv" ]; then
+  ../venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000 &
+else
+  python3 -m uvicorn main:app --host 127.0.0.1 --port 8000 &
+fi
 BACKEND_PID=$!
 cd ..
 
 # Wait for backend
-sleep 3
+sleep 2
 
 # Start Frontend
 echo "🎨 Starting Frontend (port 3000)..."
