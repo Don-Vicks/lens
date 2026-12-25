@@ -1,0 +1,12 @@
+# Local data: student records and face data never belong in git
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# AI chat transcripts
+transcript*.jsonl
+conversation_summary.md
+
+.DS_Store
